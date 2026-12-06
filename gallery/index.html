@@ -1,0 +1,367 @@
+<!DOCTYPE html>
+<!--
+  GannonHack.Club - Gallery
+
+  HOW TO ADD A NEW EVENT ALBUM:
+  1. Put the event photos in Photo/gallery/
+  2. Add one entry at the TOP of the EVENTS array in the <script> below:
+       { id:'short-id', title:'Event Name', date:'Mon YYYY', tag:'News',
+         cover:'first-photo.jpg', photos:['first-photo.jpg','second.jpeg', ...] }
+     - Just the file names: the "../Photo/gallery/" folder is added for you.
+     - File names are case-sensitive on GitHub Pages (Photo.JPG is not photo.jpg).
+-->
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Gallery: GannonHack.Club</title>
+  <link rel="icon" href="../Photo/gannon-golden-knights-logo.png" type="image/png" />
+  <link rel="stylesheet" href="../css/shared.css" />
+  <style>
+    /* ---------- Album grid ---------- */
+    .gallery-wrap{max-width:1150px;margin:0 auto;padding:2rem 2rem 5rem;}
+    .filter-bar{display:flex;gap:.5rem;justify-content:center;flex-wrap:wrap;margin-bottom:3rem;}
+    .filter-btn{background:var(--card);border:1px solid var(--border);color:var(--muted);font-size:.75rem;font-weight:700;letter-spacing:1px;text-transform:uppercase;padding:.45rem 1rem;border-radius:999px;cursor:pointer;font-family:inherit;transition:all .2s;}
+    .filter-btn:hover{color:var(--text);border-color:var(--accent);}
+    .filter-btn.active{background:var(--accent);border-color:var(--accent);color:#fff;}
+
+    .album-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:3.5rem 2.5rem;}
+    .album{cursor:pointer;text-align:center;outline:none;}
+    .album-title{font-size:1rem;font-weight:800;line-height:1.35;margin-bottom:1.1rem;min-height:2.7em;display:flex;align-items:flex-end;justify-content:center;}
+    .stack{position:relative;width:88%;margin:0 auto;aspect-ratio:4/3;}
+    .stack .layer,.stack .front{position:absolute;inset:0;border-radius:6px;background:#f4ede4;box-shadow:0 6px 18px rgba(0,0,0,.45);transition:transform .35s cubic-bezier(.3,.7,.3,1);}
+    .stack .layer.l1{transform:rotate(-5deg);}
+    .stack .layer.l2{transform:rotate(4deg);}
+    .stack .front{padding:8px;transform:rotate(0);}
+    .stack .front img{width:100%;height:100%;object-fit:cover;border-radius:3px;display:block;background:var(--bg);}
+    .album:hover .layer.l1,.album:focus-visible .layer.l1{transform:rotate(-10deg) translate(-14px,4px);}
+    .album:hover .layer.l2,.album:focus-visible .layer.l2{transform:rotate(9deg) translate(14px,4px);}
+    .album:hover .front,.album:focus-visible .front{transform:translateY(-8px) scale(1.03);box-shadow:0 16px 36px rgba(0,0,0,.55);}
+    .album-meta{display:flex;gap:.5rem;justify-content:center;align-items:center;margin-top:1.3rem;}
+    .album-tag{font-size:.65rem;font-weight:700;letter-spacing:1px;text-transform:uppercase;color:var(--accent2);background:rgba(192,57,43,.15);padding:.2rem .55rem;border-radius:4px;}
+    .album-date,.album-count{font-size:.75rem;color:var(--muted);}
+    .img-missing{display:flex !important;align-items:center;justify-content:center;font-size:2rem;color:var(--muted);}
+
+    /* ---------- Album view ---------- */
+    .album-view{display:none;}
+    .album-view.open{display:block;animation:fadeUp .4s ease;}
+    .grid-view.hidden{display:none;}
+    @keyframes fadeUp{from{opacity:0;transform:translateY(14px);}to{opacity:1;transform:none;}}
+    .back-btn{display:inline-flex;align-items:center;gap:.5rem;color:var(--muted);text-decoration:none;font-size:.9rem;margin-bottom:1.5rem;background:none;border:none;cursor:pointer;font-family:inherit;padding:0;transition:color .2s;}
+    .back-btn:hover{color:var(--text);}
+    .av-header{margin-bottom:2rem;padding-bottom:1.5rem;border-bottom:1px solid var(--border);}
+    .av-header .album-meta{justify-content:flex-start;margin:0 0 .75rem;}
+    .av-title{font-size:clamp(1.6rem,4vw,2.3rem);font-weight:900;line-height:1.2;}
+    .av-link{display:inline-block;margin-top:.75rem;color:var(--accent2);font-size:.9rem;}
+    /* Slideshow */
+    .slider{position:relative;border-radius:16px;overflow:hidden;border:1px solid var(--border);box-shadow:0 20px 60px rgba(0,0,0,.6);background:#000;}
+    .sl-viewport{position:relative;width:100%;aspect-ratio:16/9;overflow:hidden;}
+    .sl-track{display:flex;height:100%;transition:transform .7s cubic-bezier(.65,0,.35,1);will-change:transform;}
+    .sl-slide{flex:0 0 100%;height:100%;position:relative;}
+    .sl-slide img{width:100%;height:100%;object-fit:cover;display:block;cursor:zoom-in;}
+    .sl-viewport::after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(to top,rgba(10,0,0,.75) 0%,transparent 40%,rgba(10,0,0,.15) 100%);}
+    .ph{width:100%;height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.6rem;text-align:center;padding:1.5rem;
+        background:repeating-linear-gradient(45deg,var(--card),var(--card) 14px,var(--bg) 14px,var(--bg) 28px);color:var(--muted);}
+    .ph-box{border:2px dashed rgba(212,160,23,.45);border-radius:12px;padding:1.5rem 2rem;background:rgba(10,0,0,.55);}
+    .ph-icon{font-size:2.6rem;line-height:1;}
+    .ph-title{font-weight:800;color:var(--gold);letter-spacing:1px;text-transform:uppercase;font-size:.85rem;margin-top:.5rem;}
+    .ph-sub{font-size:.8rem;font-family:monospace;margin-top:.25rem;}
+    .sl-corner{position:absolute;z-index:3;width:30px;height:30px;border-color:rgba(212,160,23,.65);border-style:solid;pointer-events:none;}
+    .sl-corner.tl{top:14px;left:14px;border-width:2px 0 0 2px;}.sl-corner.tr{top:14px;right:14px;border-width:2px 2px 0 0;}
+    .sl-corner.bl{bottom:16px;left:14px;border-width:0 0 2px 2px;}.sl-corner.br{bottom:16px;right:14px;border-width:0 2px 2px 0;}
+    .sl-arrow{position:absolute;top:50%;transform:translateY(-50%);z-index:4;width:46px;height:46px;border-radius:50%;background:rgba(20,0,0,.7);border:1px solid rgba(212,160,23,.4);color:var(--gold);font-size:1.1rem;cursor:pointer;display:flex;align-items:center;justify-content:center;transition:background .2s,transform .2s;backdrop-filter:blur(6px);}
+    .sl-arrow:hover{background:rgba(192,57,43,.85);transform:translateY(-50%) scale(1.1);}
+    .sl-arrow.prev{left:14px;}.sl-arrow.next{right:14px;}
+    .sl-counter{position:absolute;bottom:22px;left:50%;transform:translateX(-50%);z-index:4;font-family:monospace;font-size:.75rem;font-weight:700;letter-spacing:2px;color:var(--gold);}
+    .sl-play{position:absolute;bottom:14px;right:56px;z-index:4;background:rgba(20,0,0,.7);border:1px solid rgba(212,160,23,.4);color:var(--gold);border-radius:999px;font-size:.7rem;padding:.3rem .7rem;cursor:pointer;font-family:inherit;}
+    .sl-progress{position:absolute;bottom:0;left:0;right:0;height:3px;background:rgba(255,255,255,.1);z-index:5;}
+    .sl-bar{height:100%;width:0;background:linear-gradient(90deg,var(--accent),var(--gold));}
+    .sl-thumbs{display:flex;gap:6px;padding:8px;background:rgba(8,0,0,.95);overflow-x:auto;scrollbar-width:none;}
+    .sl-thumbs::-webkit-scrollbar{display:none;}
+    .sl-thumb{flex:0 0 96px;height:58px;border-radius:5px;overflow:hidden;cursor:pointer;border:2px solid transparent;opacity:.45;transition:border-color .2s,opacity .2s;}
+    .sl-thumb.active{border-color:var(--gold);opacity:1;}.sl-thumb:hover{opacity:.85;}
+    .sl-thumb img{width:100%;height:100%;object-fit:cover;display:block;}
+    .sl-thumb .ph{padding:0;font-size:1.1rem;}
+
+    /* ---------- Lightbox ---------- */
+    .lightbox{position:fixed;inset:0;z-index:1000;background:rgba(8,0,0,.94);backdrop-filter:blur(6px);display:none;align-items:center;justify-content:center;}
+    .lightbox.open{display:flex;}
+    .lightbox img{max-width:90vw;max-height:84vh;border-radius:8px;box-shadow:0 20px 60px rgba(0,0,0,.7);}
+    .lb-btn{position:absolute;width:48px;height:48px;border-radius:50%;background:rgba(20,0,0,.7);border:1px solid rgba(212,160,23,.4);color:var(--gold);font-size:1.2rem;cursor:pointer;display:flex;align-items:center;justify-content:center;transition:background .2s;}
+    .lb-btn:hover{background:rgba(192,57,43,.8);}
+    .lb-prev{left:18px;top:50%;transform:translateY(-50%);}
+    .lb-next{right:18px;top:50%;transform:translateY(-50%);}
+    .lb-close{top:18px;right:18px;}
+    .lb-counter{position:absolute;bottom:18px;left:50%;transform:translateX(-50%);font-family:monospace;font-size:.8rem;letter-spacing:2px;color:var(--gold);}
+
+    @media (max-width:600px){
+      .album-grid{grid-template-columns:repeat(2,1fr);gap:2.5rem 1.25rem;}
+      .album-title{font-size:.85rem;}
+      .lb-prev,.lb-next{top:auto;bottom:10px;transform:none;}
+      .sl-arrow{width:38px;height:38px;}
+      .sl-play{display:none;}
+      .ph-box{padding:.8rem 1rem;}
+    }
+  </style>
+</head>
+<body>
+<canvas id="dotCanvas"></canvas>
+<nav>
+  <a href="../index.html" class="nav-logo">Gannon<span>Hack</span>.Club</a>
+  <div class="nav-links">
+    <a href="../index.html">Home</a>
+    <a href="../about/index.html">About Us</a>
+    <a href="../blog/index.html">Blog</a>
+    <a href="../gallery/index.html" class="active">Gallery</a>
+    <a href="https://ctf.gannonhacks.club" target="_blank" rel="noopener">CTF</a>
+    <a href="../contact/index.html">Contact</a>
+  </div>
+</nav>
+
+<div class="page-wrap">
+  <div class="page-hero">
+    <div class="section-tag">Moments</div>
+    <h1>Gallery</h1>
+    <p>Competitions, conferences, workshops, and everything in between</p>
+  </div>
+
+  <div class="gallery-wrap">
+    <!-- All albums -->
+    <div class="grid-view" id="gridView">
+      <div class="filter-bar" id="filterBar"></div>
+      <div class="album-grid" id="albumGrid"></div>
+    </div>
+
+    <!-- One album -->
+    <div class="album-view" id="albumView">
+      <button class="back-btn" onclick="location.hash=''">&#8592; All Events</button>
+      <div class="av-header">
+        <div class="album-meta" id="avMeta"></div>
+        <h2 class="av-title" id="avTitle"></h2>
+        <a class="av-link" id="avLink" style="display:none">Read the blog post &rarr;</a>
+      </div>
+      <div class="slider" id="slider">
+        <div class="sl-viewport" id="slViewport">
+          <div class="sl-track" id="slTrack"></div>
+          <div class="sl-corner tl"></div><div class="sl-corner tr"></div>
+          <div class="sl-corner bl"></div><div class="sl-corner br"></div>
+          <button class="sl-arrow prev" onclick="slGo(slIndex-1)" aria-label="Previous slide">&#8592;</button>
+          <button class="sl-arrow next" onclick="slGo(slIndex+1)" aria-label="Next slide">&#8594;</button>
+          <button class="sl-play" id="slPlay" onclick="slToggle()">&#10074;&#10074; Pause</button>
+          <div class="sl-counter" id="slCounter"></div>
+          <div class="sl-progress"><div class="sl-bar" id="slBar"></div></div>
+        </div>
+        <div class="sl-thumbs" id="slThumbs"></div>
+      </div>
+    </div>
+  </div>
+
+  <footer>&copy; 2025 <span>GannonHack.Club</span> &middot; Gannon University &middot; Erie, PA</footer>
+</div>
+
+<!-- Lightbox -->
+<div class="lightbox" id="lightbox" role="dialog" aria-modal="true">
+  <button class="lb-btn lb-close" onclick="lbClose()" aria-label="Close">&#10005;</button>
+  <button class="lb-btn lb-prev" onclick="lbStep(-1)" aria-label="Previous">&#8592;</button>
+  <img id="lbImg" alt="" />
+  <button class="lb-btn lb-next" onclick="lbStep(1)" aria-label="Next">&#8594;</button>
+  <div class="lb-counter" id="lbCounter"></div>
+</div>
+
+<script src="../js/shared.js"></script>
+<script>
+  const IMG_DIR = '../Photo/gallery/';
+  const MIN_SLIDES = 5;      // albums with fewer photos are padded with placeholder slides
+  const SLIDE_TIME = 5000;   // autoplay interval (ms)
+
+  // Newest event first. "post" (optional) links the album to its blog post.
+  const EVENTS = [
+    { id:'cyberforce-2026', title:'DOE CyberForce® Competition 2026', date:'Nov 2026', tag:'Competition',
+      post:'../blog/posts/cyberforce-2026.html', cover:'Cyberforce1.jpg',
+      photos:['Cyberforce1.jpg','Cyberforce7.jpeg','Cyberforce2.jpg','Cyberforce5.jpg','Cyberforce6.jpg','Cyberforce3.jpg'] },
+    { id:'tryhackme-session', title:'Hands-On TryHackMe Session', date:'Sep 2026', tag:'Workshop',
+      post:'../blog/posts/hands-on-session-tryhackme.html', cover:'Meeting2.jpg',
+      photos:['Meeting2.jpg','Meeting3.JPG','Meeting1.jpg','Meeting4.JPG'] },
+    { id:'igknight-fair-2026', title:'IgKnight Fair 2026', date:'Aug 2026', tag:'News',
+      post:'../blog/posts/igknight-fair-2026-recap.html', cover:'igknight2.jpeg',
+      photos:['igknight2.jpeg','igknight1.jpeg','igknight4.jpeg','igknight3.jpeg'] },
+    { id:'aws-summit-dc', title:'AWS Summit Washington, D.C.', date:'Jul 2026', tag:'Conference',
+      post:'../blog/posts/aws-summit-dc.html', cover:'aws3.jpg',
+      photos:['aws3.jpg','AWS-Summit.jpg','Davelevy.jpg','aws2.jpg','aws4.jpg'] },
+    { id:'frc-erie-summit', title:'FRC Erie Summit', date:'Jul 2026', tag:'Conference',
+      post:'../blog/posts/frc-erie-summit.html', cover:'frcsummit4.jpeg',
+      photos:['frcsummit4.jpeg','frcsummit1.jpg','frcsummit3.jpg'] },
+    { id:'himss-summit', title:'HIMSS Cybersecurity & AI Summit', date:'Jun 2026', tag:'Conference',
+      post:'../blog/posts/himss-ai-summit.html', cover:'himss1.jpeg',
+      photos:['himss1.jpeg','himss4.jpeg','himss3.jpeg','himss2.jpeg'] },
+    { id:'high-school-outreach', title:'High School Outreach', date:'Jun 2026', tag:'Outreach',
+      post:'../blog/posts/high-school-outreach.html', cover:'highsch3.JPG',
+      photos:['highsch3.JPG','highsch2.JPG','highsch.JPG'] },
+    { id:'handover-ceremony', title:'Handing Over & Farewell Ceremony', date:'May 2026', tag:'Club Life',
+      post:'../blog/posts/handover-farewell-ceremony.html', cover:'handover4.jpeg',
+      photos:['handover4.jpeg','handover1.jpeg','handover6.jpeg','handover5.jpeg'] },
+    { id:'best-new-club', title:'Best New Club Award', date:'May 2026', tag:'Awards',
+      post:'../blog/posts/beyond-the-classroom.html', cover:'12.jpeg',
+      photos:['12.jpeg','awards5.jpeg','awards2.jpeg','awards6.jpeg'] },
+    { id:'owasp-boston', title:'OWASP AppSec Boston', date:'Apr 2026', tag:'Conference',
+      post:'../blog/posts/owasp-appsec-boston.html', cover:'owasp4.jpeg',
+      photos:['owasp4.jpeg','new5.jpg','owasp1.jpeg','new6.jpg'] },
+    { id:'basc-backport', title:'BASC 2026: Vibe Coding a Backport', date:'Apr 2026', tag:'Workshop',
+      post:'../blog/posts/basc2026-backport-workshop.html', cover:'basc0.jpeg',
+      photos:['basc0.jpeg','basc2.jpeg','basc3.jpeg'] },
+    { id:'basc-semgrep', title:'BASC 2026: SAST Rule Writing with Semgrep', date:'Apr 2026', tag:'Workshop',
+      post:'../blog/posts/basc2026-sast-semgrep.html', cover:'semgrep0.jpg',
+      photos:['semgrep0.jpg','semgrep1.jpeg','semgrep2.jpg','semgrep3.jpg'] },
+    { id:'bsidesroc-2026', title:'BSidesROC 2026 CTF', date:'Mar 2026', tag:'Competition',
+      post:'../blog/posts/bsidesroc-2026.html', cover:'bsides9.jpeg',
+      photos:['bsides9.jpeg','bsides19.jpeg','bsides3.jpg','bsides2.jpeg','bsides10.jpeg','bsides15.jpeg','bsides20.jpeg'] },
+  ];
+
+  const $ = id => document.getElementById(id);
+  const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  const missing = "this.onerror=null;this.removeAttribute('src');this.parentNode.classList.add('img-missing');this.parentNode.textContent='📷';";
+  const phHTML = (n, sub) => '<div class="ph"><div class="ph-box"><div class="ph-icon">📷</div>'
+    + '<div class="ph-title">Photo '+n+'</div><div class="ph-sub">'+esc(sub)+'</div></div></div>';
+  const phThumb = '<div class="ph">📷</div>';
+  let activeFilter = 'All';
+
+  function renderFilters() {
+    const tags = ['All', ...new Set(EVENTS.map(e => e.tag))];
+    $('filterBar').innerHTML = tags.map(t =>
+      '<button class="filter-btn'+(t===activeFilter?' active':'')+'" data-tag="'+esc(t)+'">'+esc(t)+'</button>').join('');
+    $('filterBar').querySelectorAll('.filter-btn').forEach(b =>
+      b.onclick = () => { activeFilter = b.dataset.tag; renderFilters(); renderGrid(); });
+  }
+
+  function renderGrid() {
+    const list = EVENTS.filter(e => activeFilter === 'All' || e.tag === activeFilter);
+    $('albumGrid').innerHTML = list.map(e =>
+      '<div class="album" tabindex="0" data-id="'+esc(e.id)+'" aria-label="Open '+esc(e.title)+' album">'
+      + '<div class="album-title">'+esc(e.title)+'</div>'
+      + '<div class="stack"><div class="layer l1"></div><div class="layer l2"></div>'
+      + '<div class="front"><img src="'+IMG_DIR+esc(e.cover)+'" alt="'+esc(e.title)+'" loading="lazy" onerror="'+missing+'"></div></div>'
+      + '<div class="album-meta"><span class="album-tag">'+esc(e.tag)+'</span>'
+      + '<span class="album-date">'+esc(e.date)+'</span>'
+      + '<span class="album-count">· '+e.photos.length+' photo'+(e.photos.length===1?'':'s')+'</span></div>'
+      + '</div>').join('');
+    $('albumGrid').querySelectorAll('.album').forEach(a => {
+      a.onclick = () => location.hash = a.dataset.id;
+      a.onkeydown = ev => { if (ev.key === 'Enter' || ev.key === ' ') { ev.preventDefault(); location.hash = a.dataset.id; } };
+    });
+  }
+
+  let current = null, lbIndex = 0;
+  function openAlbum(e) {
+    current = e;
+    $('gridView').classList.add('hidden');
+    $('albumView').classList.add('open');
+    $('avTitle').textContent = e.title;
+    $('avMeta').innerHTML = '<span class="album-tag">'+esc(e.tag)+'</span><span class="album-date">'+esc(e.date)
+      + '</span><span class="album-count">· '+e.photos.length+' photo'+(e.photos.length===1?'':'s')+'</span>';
+    if (e.post) { $('avLink').href = e.post; $('avLink').style.display = 'inline-block'; }
+    else $('avLink').style.display = 'none';
+    buildSlider(e);
+    document.title = e.title + ': GannonHack.Club Gallery';
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+  function closeAlbum() {
+    current = null;
+    clearTimeout(slTimer);
+    $('albumView').classList.remove('open');
+    $('gridView').classList.remove('hidden');
+    document.title = 'Gallery: GannonHack.Club';
+  }
+
+  // ---------- Slideshow ----------
+  let slIndex = 0, slCount = 0, slTimer = null, slPlaying = true;
+  function buildSlider(e) {
+    const slots = e.photos.map((p, i) => ({ file: p, n: i + 1 }));
+    for (let n = slots.length + 1; n <= MIN_SLIDES; n++) slots.push({ file: null, n });
+    slCount = slots.length; slIndex = 0;
+    $('slTrack').innerHTML = slots.map(s => '<div class="sl-slide">' + (s.file
+      ? '<img src="'+IMG_DIR+esc(s.file)+'" alt="'+esc(e.title)+' photo '+s.n+'" data-i="'+(s.n-1)+'" '
+        + 'onerror="this.outerHTML=phHTML('+s.n+',\''+esc(s.file)+' not found\')">'
+      : phHTML(s.n, 'Add a photo to this album')) + '</div>').join('');
+    $('slThumbs').innerHTML = slots.map((s, i) => '<div class="sl-thumb" data-i="'+i+'">' + (s.file
+      ? '<img src="'+IMG_DIR+esc(s.file)+'" alt="" loading="lazy" onerror="this.outerHTML=phThumb">'
+      : phThumb) + '</div>').join('');
+    $('slTrack').querySelectorAll('img').forEach(img => img.onclick = () => lbOpen(+img.dataset.i));
+    $('slThumbs').querySelectorAll('.sl-thumb').forEach(t => t.onclick = () => slGo(+t.dataset.i));
+    slPlaying = true; $('slPlay').innerHTML = '&#10074;&#10074; Pause';
+    slGo(0, true);
+  }
+  function slGo(i, instant) {
+    slIndex = (i + slCount) % slCount;
+    const tr = $('slTrack');
+    if (instant) { tr.style.transition = 'none'; tr.offsetHeight; }
+    tr.style.transform = 'translateX(' + (-slIndex * 100) + '%)';
+    if (instant) { tr.offsetHeight; tr.style.transition = ''; }
+    const th = $('slThumbs').querySelectorAll('.sl-thumb');
+    th.forEach((t, k) => t.classList.toggle('active', k === slIndex));
+    const a = th[slIndex], box = $('slThumbs');
+    if (a) box.scrollTo({ left: a.offsetLeft - box.offsetWidth / 2 + a.offsetWidth / 2, behavior: 'smooth' });
+    $('slCounter').textContent = String(slIndex+1).padStart(2,'0') + ' / ' + String(slCount).padStart(2,'0');
+    slRestart();
+  }
+  function slRestart() {
+    clearTimeout(slTimer);
+    const bar = $('slBar');
+    bar.style.transition = 'none'; bar.style.width = '0%'; bar.offsetHeight;
+    if (!slPlaying || !current) return;
+    bar.style.transition = 'width ' + SLIDE_TIME + 'ms linear'; bar.style.width = '100%';
+    slTimer = setTimeout(() => slGo(slIndex + 1), SLIDE_TIME);
+  }
+  function slToggle() {
+    slPlaying = !slPlaying;
+    $('slPlay').innerHTML = slPlaying ? '&#10074;&#10074; Pause' : '&#9654; Play';
+    slRestart();
+  }
+  // Swipe on the slideshow
+  let slTouch = null;
+  $('slViewport').addEventListener('touchstart', ev => slTouch = ev.touches[0].clientX, { passive: true });
+  $('slViewport').addEventListener('touchend', ev => {
+    if (slTouch === null) return;
+    const dx = ev.changedTouches[0].clientX - slTouch;
+    if (Math.abs(dx) > 50) slGo(slIndex + (dx < 0 ? 1 : -1));
+    slTouch = null;
+  });
+
+  function lbOpen(i) { clearTimeout(slTimer); lbIndex = i; lbShow(); $('lightbox').classList.add('open'); document.body.style.overflow = 'hidden'; }
+  function lbClose() { const was = $('lightbox').classList.contains('open'); $('lightbox').classList.remove('open'); document.body.style.overflow = ''; if (was && current) slRestart(); }
+  function lbStep(d) { lbIndex = (lbIndex + d + current.photos.length) % current.photos.length; lbShow(); }
+  function lbShow() {
+    $('lbImg').src = IMG_DIR + current.photos[lbIndex];
+    $('lbImg').alt = current.title + ' photo ' + (lbIndex + 1);
+    $('lbCounter').textContent = String(lbIndex+1).padStart(2,'0') + ' / ' + String(current.photos.length).padStart(2,'0');
+  }
+  $('lightbox').onclick = ev => { if (ev.target.id === 'lightbox') lbClose(); };
+  document.addEventListener('keydown', ev => {
+    if (!$('lightbox').classList.contains('open')) {
+      if (current && ev.key === 'ArrowLeft') slGo(slIndex - 1);
+      if (current && ev.key === 'ArrowRight') slGo(slIndex + 1);
+      return;
+    }
+    if (ev.key === 'Escape') lbClose();
+    if (ev.key === 'ArrowLeft') lbStep(-1);
+    if (ev.key === 'ArrowRight') lbStep(1);
+  });
+  let touchX = null;
+  $('lightbox').addEventListener('touchstart', ev => touchX = ev.touches[0].clientX, { passive: true });
+  $('lightbox').addEventListener('touchend', ev => {
+    if (touchX === null) return;
+    const dx = ev.changedTouches[0].clientX - touchX;
+    if (Math.abs(dx) > 50) lbStep(dx < 0 ? 1 : -1);
+    touchX = null;
+  });
+
+  // The URL hash (#cyberforce-2026) opens an album, so albums can be linked and shared
+  function route() {
+    lbClose();
+    const e = EVENTS.find(x => x.id === location.hash.slice(1));
+    e ? openAlbum(e) : closeAlbum();
+  }
+  window.addEventListener('hashchange', route);
+  renderFilters(); renderGrid(); route();
+</script>
+</body>
+</html>
