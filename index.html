@@ -44,6 +44,86 @@
 .gs-thumb{flex:0 0 88px;height:54px;border-radius:5px;overflow:hidden;cursor:pointer;border:2px solid transparent;transition:border-color .2s,opacity .2s;opacity:.45;}
 .gs-thumb.active{border-color:var(--gold);opacity:1;}.gs-thumb:hover{opacity:.8;}
 .gs-thumb img{width:100%;height:100%;object-fit:cover;display:block;}
+/* ================= CLUB MILESTONES ================= */
+#milestones{position:relative;padding:5rem 1.5rem 6rem;background:radial-gradient(ellipse at top,rgba(192,57,43,.14),transparent 60%),var(--bg2);overflow:hidden;}
+.msx-head{text-align:center;margin-bottom:2rem;}
+.msx-badge{width:96px;height:96px;margin:0 auto 1.25rem;border-radius:50%;display:flex;align-items:center;justify-content:center;background:linear-gradient(135deg,var(--accent),var(--gold));box-shadow:0 0 0 8px rgba(212,160,23,.08),0 14px 40px rgba(192,57,43,.45);animation:msxFloat 4s ease-in-out infinite;}
+.msx-badge svg{width:46px;height:46px;stroke:#fff;}
+@keyframes msxFloat{0%,100%{transform:translateY(0)}50%{transform:translateY(-8px)}}
+.msx-title{font-size:clamp(2rem,5vw,3rem);font-weight:900;line-height:1.1;}
+.msx-sub{color:var(--gold);font-size:1.15rem;margin-top:.4rem;letter-spacing:.5px;}
+.msx-legend{display:flex;justify-content:center;flex-wrap:wrap;gap:.6rem 2rem;max-width:760px;margin:2rem auto 3.5rem;padding:.9rem 1.5rem;background:rgba(255,255,255,.04);border:1px solid var(--border);border-radius:999px;backdrop-filter:blur(8px);}
+.msx-legend button{display:flex;align-items:center;gap:.55rem;background:none;border:none;color:var(--text);font-family:inherit;font-weight:700;font-size:.9rem;cursor:pointer;opacity:1;transition:opacity .2s;}
+.msx-legend button.off{opacity:.35;}
+.msx-legend i{width:16px;height:16px;border-radius:50%;display:inline-block;box-shadow:0 0 10px currentColor;}
+.msx-timeline{position:relative;max-width:980px;margin:0 auto;}
+.msx-line{position:absolute;left:50%;top:0;bottom:0;width:14px;transform:translateX(-50%);border-radius:999px;background:rgba(255,255,255,.06);overflow:hidden;}
+.msx-fill{position:absolute;left:0;right:0;top:0;height:0;border-radius:999px;transition:height .15s linear;}
+.msx-row{position:relative;display:grid;grid-template-columns:1fr 60px 1fr;align-items:center;min-height:150px;}
+.msx-row + .msx-row{margin-top:-30px;}
+.msx-node{position:absolute;left:50%;top:50%;width:16px;height:16px;border-radius:50%;transform:translate(-50%,-50%);background:var(--c);border:3px solid var(--bg2);z-index:2;box-shadow:0 0 0 0 var(--c);}
+.msx-row.in .msx-node{animation:msxPing 2.4s ease-out 1;}
+@keyframes msxPing{0%{box-shadow:0 0 0 0 var(--c)}100%{box-shadow:0 0 0 18px transparent}}
+.msx-card{display:flex;align-items:center;gap:1.3rem;background:none;border:none;color:inherit;font-family:inherit;cursor:pointer;padding:.6rem;border-radius:18px;text-align:left;transition:transform .5s cubic-bezier(.2,.8,.2,1),opacity .5s,background .25s;opacity:0;}
+.msx-row.right .msx-card{grid-column:3;transform:translateX(50px);}
+.msx-row.left .msx-card{grid-column:1;flex-direction:row-reverse;text-align:right;transform:translateX(-50px);}
+.msx-row.in .msx-card{opacity:1;transform:none;}
+.msx-card:hover,.msx-card:focus-visible{background:rgba(255,255,255,.04);outline:none;}
+.msx-icon{position:relative;flex:0 0 104px;height:104px;border-radius:50%;background:var(--c);display:flex;align-items:center;justify-content:center;box-shadow:0 10px 30px rgba(0,0,0,.45);transition:transform .3s cubic-bezier(.3,1.6,.5,1);}
+.msx-icon::after{content:"";position:absolute;inset:-7px;border-radius:50%;border:2px solid var(--c);opacity:0;transform:scale(.85);transition:all .3s;}
+.msx-card:hover .msx-icon,.msx-card:focus-visible .msx-icon{transform:scale(1.08) rotate(-4deg);}
+.msx-card:hover .msx-icon::after,.msx-card:focus-visible .msx-icon::after{opacity:.6;transform:scale(1);}
+.msx-icon svg{width:50px;height:50px;stroke:#fff;fill:none;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round;}
+.msx-date{font-size:1.25rem;font-weight:900;letter-spacing:1px;color:var(--text);}
+.msx-name{font-size:.95rem;color:var(--muted);line-height:1.45;margin-top:.15rem;max-width:240px;}
+.msx-stat{display:inline-block;margin-top:.45rem;font-size:.68rem;font-weight:800;letter-spacing:1px;text-transform:uppercase;color:var(--c);border:1px solid var(--c);padding:.15rem .55rem;border-radius:999px;}
+.msx-more{display:block;margin-top:.4rem;font-size:.72rem;color:var(--muted);opacity:0;transition:opacity .2s;}
+.msx-card:hover .msx-more,.msx-card:focus-visible .msx-more{opacity:1;}
+.msx-row.hide{display:none;}
+/* Detail modal */
+.msx-modal{position:fixed;inset:0;z-index:1200;display:flex;align-items:center;justify-content:center;padding:1.25rem;background:rgba(8,0,0,.7);backdrop-filter:blur(6px);opacity:0;pointer-events:none;transition:opacity .25s;}
+.msx-modal.open{opacity:1;pointer-events:auto;}
+.msx-dialog{position:relative;width:min(560px,100%);max-height:88vh;overflow-y:auto;background:var(--card);border:1px solid var(--border);border-radius:20px;box-shadow:0 30px 80px rgba(0,0,0,.7);transform:translateY(24px) scale(.97);transition:transform .3s cubic-bezier(.2,.8,.2,1);}
+.msx-modal.open .msx-dialog{transform:none;}
+.msx-dtop{position:relative;padding:1.6rem 1.6rem 1.3rem;background:linear-gradient(135deg,var(--c),rgba(0,0,0,.25));border-radius:20px 20px 0 0;display:flex;gap:1rem;align-items:center;}
+.msx-dtop .msx-icon{flex-basis:70px;height:70px;background:rgba(0,0,0,.25);box-shadow:none;}
+.msx-dtop .msx-icon svg{width:36px;height:36px;}
+.msx-dcat{font-size:.68rem;font-weight:800;letter-spacing:2px;text-transform:uppercase;color:rgba(255,255,255,.85);}
+.msx-dtitle{font-size:1.35rem;font-weight:900;line-height:1.25;color:#fff;margin-top:.2rem;}
+.msx-ddate{font-size:.85rem;color:rgba(255,255,255,.85);margin-top:.2rem;}
+.msx-dbody{padding:1.4rem 1.6rem 1.6rem;}
+.msx-dbig{display:flex;align-items:baseline;gap:.6rem;margin-bottom:.9rem;}
+.msx-dbig b{font-size:2.6rem;font-weight:900;color:var(--c);line-height:1;}
+.msx-dbig span{color:var(--muted);font-size:.9rem;}
+.msx-dbody p{color:var(--muted);line-height:1.75;font-size:.95rem;}
+.msx-links{display:flex;flex-wrap:wrap;gap:.6rem;margin-top:1.3rem;}
+.msx-links a{display:inline-flex;align-items:center;gap:.4rem;padding:.55rem 1rem;border-radius:999px;font-size:.82rem;font-weight:700;text-decoration:none;border:1px solid var(--border);color:var(--text);background:rgba(255,255,255,.04);transition:border-color .2s,background .2s;}
+.msx-links a:first-child{background:var(--c);border-color:var(--c);color:#fff;}
+.msx-links a:hover{border-color:var(--c);}
+.msx-close{position:absolute;top:.8rem;right:.9rem;width:34px;height:34px;border-radius:50%;background:rgba(0,0,0,.3);border:none;color:#fff;font-size:1rem;cursor:pointer;z-index:2;}
+.msx-nav{display:flex;justify-content:space-between;padding:0 1.6rem 1.3rem;}
+.msx-nav button{background:none;border:none;color:var(--muted);font-family:inherit;font-size:.8rem;cursor:pointer;}
+.msx-nav button:hover{color:var(--gold);}
+/* Floating shortcut */
+.msx-fab{position:fixed;right:18px;bottom:20px;z-index:900;display:flex;align-items:center;gap:.45rem;padding:.7rem 1.1rem;border:none;border-radius:999px;cursor:pointer;font-family:inherit;font-weight:800;font-size:.8rem;color:#fff;background:linear-gradient(135deg,var(--accent),var(--gold));box-shadow:0 12px 30px rgba(0,0,0,.5);transition:opacity .3s,transform .3s;}
+.msx-fab.hidden{opacity:0;transform:translateY(20px);pointer-events:none;}
+/* Mobile: single column, line on the left */
+@media (max-width:760px){
+  .msx-legend{border-radius:16px;gap:.5rem 1.2rem;}
+  .msx-line{left:26px;width:10px;}
+  .msx-row,.msx-row + .msx-row{grid-template-columns:52px 1fr;margin-top:0;min-height:0;padding:.7rem 0;}
+  .msx-node{left:26px;}
+  .msx-row.left .msx-card,.msx-row.right .msx-card{grid-column:2;flex-direction:row;text-align:left;transform:translateX(30px);}
+  .msx-row.in .msx-card{transform:none;}
+  .msx-icon{flex-basis:68px;height:68px;}
+  .msx-icon svg{width:34px;height:34px;}
+  .msx-date{font-size:1.05rem;}
+  .msx-more{opacity:1;}
+}
+@media (prefers-reduced-motion:reduce){
+  .msx-badge{animation:none;}
+  .msx-card,.msx-row.right .msx-card,.msx-row.left .msx-card{opacity:1;transform:none;transition:none;}
+}
 </style>
 </head>
 <body>
@@ -122,6 +202,19 @@
         <div style="display:flex;gap:1rem;"><div style="width:38px;height:38px;border-radius:50%;background:linear-gradient(135deg,var(--accent),var(--gold));display:flex;align-items:center;justify-content:center;font-size:.8rem;font-weight:800;flex-shrink:0;color:#fff;">21</div><div><h4 style="font-weight:700;">First CTF Win, 2021</h4><p style="font-size:.85rem;color:var(--muted);margin-top:.2rem;line-height:1.6;">Placed 1st in the regional collegiate CTF competition.</p></div></div>
         <div style="display:flex;gap:1rem;"><div style="width:38px;height:38px;border-radius:50%;background:linear-gradient(135deg,var(--accent),var(--gold));display:flex;align-items:center;justify-content:center;font-size:.8rem;font-weight:800;flex-shrink:0;color:#fff;">24</div><div><h4 style="font-weight:700;">Growing Strong, 2024</h4><p style="font-size:.85rem;color:var(--muted);margin-top:.2rem;line-height:1.6;">50+ members, 8 CTF awards, industry partnerships.</p></div></div>
       </div>
+    </div>
+  </section>
+
+  <!-- ================= CLUB MILESTONES (edit the MILESTONES list near the bottom of this file) ================= -->
+  <section id="milestones">
+    <div class="msx-head">
+      <div class="msx-badge"><svg viewBox="0 0 24 24" fill="none" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0V4zM7 6H4a3 3 0 0 0 3 4M17 6h3a3 3 0 0 1-3 4"/></svg></div>
+      <h2 class="msx-title">Gannon Hacks</h2>
+      <p class="msx-sub">Club Milestones</p>
+    </div>
+    <div class="msx-legend" id="msxLegend"></div>
+    <div class="msx-timeline" id="msxTimeline">
+      <div class="msx-line"><div class="msx-fill" id="msxFill"></div></div>
     </div>
   </section>
 
@@ -205,6 +298,21 @@
 
   <footer>&copy; 2025 <span>GannonHack.Club</span> &middot; Gannon University &middot; Erie, PA</footer>
 </div>
+<!-- Milestone detail popup + floating shortcut -->
+<div class="msx-modal" id="msxModal" role="dialog" aria-modal="true" aria-labelledby="msxDTitle">
+  <div class="msx-dialog" id="msxDialog">
+    <button class="msx-close" id="msxClose" aria-label="Close">&#10005;</button>
+    <div class="msx-dtop"><div class="msx-icon" id="msxDIcon"></div>
+      <div><div class="msx-dcat" id="msxDCat"></div><div class="msx-dtitle" id="msxDTitle"></div><div class="msx-ddate" id="msxDDate"></div></div></div>
+    <div class="msx-dbody">
+      <div class="msx-dbig"><b id="msxDStat"></b><span id="msxDStatLabel"></span></div>
+      <p id="msxDDesc"></p>
+      <div class="msx-links" id="msxDLinks"></div>
+    </div>
+    <div class="msx-nav"><button id="msxPrev">&larr; Newer</button><button id="msxNext">Older &rarr;</button></div>
+  </div>
+</div>
+<button class="msx-fab" id="msxFab" aria-label="Jump to club milestones">&#127942; Milestones</button>
 <script src="js/shared.js"></script>
 <script>
   // Blog carousel
@@ -282,6 +390,148 @@
     gsTimer=setTimeout(()=>gsGo(gsIndex+1), INTERVAL);
   }
   gsBuild();
+</script>
+<script>
+  // ================= CLUB MILESTONES =================
+  // NEWEST FIRST. To add a milestone, copy a block and paste it at the TOP of the list.
+  //   category -> must match a name in MS_CATEGORIES (sets the colour and the legend)
+  //   icon     -> one of: trophy, medal, flag, star, shield, award
+  //   stat / statLabel -> the big number shown in the popup
+  //   links    -> "further reading" buttons (first one is highlighted)
+  const MS_CATEGORIES = {
+    'Championship': '#d4a017',
+    'Top Finish':   '#e2583e',
+    'Recognition':  '#9b3fb5',
+  };
+  const MILESTONES = [
+    { date:'Nov 2026', category:'Top Finish', icon:'shield',
+      title:'14th of 100 at DOE CyberForce®', stat:'14th', statLabel:'out of 100 teams nationwide',
+      desc:'Eleven Gannon students travelled to Chicago for the U.S. Department of Energy CyberForce® Competition and defended critical IT/OT infrastructure against relentless Red Team attacks, finishing 14th out of about 100 teams in their very first CyberForce appearance.',
+      links:[ {text:'Read the story', href:'blog/posts/cyberforce-2026.html'},
+              {text:'Photo album',    href:'gallery/index.html#cyberforce-2026'} ] },
+    { date:'Sep 2026', category:'Championship', icon:'trophy',
+      title:'1st place, US & Canada: Cisco Cyber Games Americas', stat:'1st', statLabel:'in the US & Canada cluster',
+      desc:'Gannon University won 1st place in the US and Canada cluster of the Cisco Cyber Games Americas 2026 Ethical Hacker marathon.',
+      links:[ {text:'About the Cyber Games', href:'https://blogs.cisco.com/learning/from-labs-to-leaders-honoring-the-champions-of-the-2026-cybergames-americas', external:true} ] },
+    { date:'May 2026', category:'Recognition', icon:'award',
+      title:'Named Best New Club', stat:'Best', statLabel:'New Club award',
+      desc:"Gannon Hacks was named Best New Club at the university awards ceremony, recognizing the research, competitions and conferences the club took on in its first year.",
+      links:[ {text:'Read the story', href:'blog/posts/beyond-the-classroom.html'},
+              {text:'Photo album',    href:'gallery/index.html#best-new-club'} ] },
+    { date:'Mar 2026', category:'Top Finish', icon:'flag',
+      title:'4th place at BSidesROC CTF', stat:'4th', statLabel:'among 20+ teams',
+      desc:'At BSidesROC 2026 in Rochester, New York, the Gannon Hacks team placed fourth among 20+ teams in a six-plus-hour Capture-the-Flag competition, after holding first place for much of the event.',
+      links:[ {text:'Read the story', href:'blog/posts/bsidesroc-2026.html'},
+              {text:'Photo album',    href:'gallery/index.html#bsidesroc-2026'} ] },
+  ];
+
+  (function () {
+    const ICONS = {
+      trophy:'<path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0V4zM7 6H4a3 3 0 0 0 3 4M17 6h3a3 3 0 0 1-3 4"/>',
+      medal:'<circle cx="12" cy="15" r="5"/><path d="M8.5 11.5 5 3h4l3 6 3-6h4l-3.5 8.5M12 13v4"/>',
+      flag:'<path d="M5 21V4M5 4h11l-2 4 2 4H5"/>',
+      star:'<path d="m12 3 2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1-4.4-4.3 6.1-.9z"/>',
+      shield:'<path d="M12 3 4 6v6c0 4.5 3.4 8.3 8 9 4.6-.7 8-4.5 8-9V6l-8-3z"/><path d="m9 12 2 2 4-4"/>',
+      award:'<circle cx="12" cy="9" r="6"/><path d="m8.5 14-1.5 7 5-3 5 3-1.5-7"/><path d="m10 9 1.5 1.5L14 8"/>',
+    };
+    const $ = id => document.getElementById(id);
+    const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+    const color = m => MS_CATEGORIES[m.category] || '#d4a017';
+    const svg = name => '<svg viewBox="0 0 24 24">' + (ICONS[name] || ICONS.star) + '</svg>';
+    const tl = $('msxTimeline');
+
+    // Legend (click to filter)
+    const off = new Set();
+    const used = Object.keys(MS_CATEGORIES).filter(c => MILESTONES.some(m => m.category === c));
+    $('msxLegend').innerHTML = used.map(c =>
+      '<button data-cat="'+esc(c)+'" aria-pressed="true"><i style="background:'+MS_CATEGORIES[c]+';color:'+MS_CATEGORIES[c]+'"></i>'+esc(c)+'</button>').join('');
+    $('msxLegend').querySelectorAll('button').forEach(b => b.onclick = () => {
+      const c = b.dataset.cat;
+      off.has(c) ? off.delete(c) : off.add(c);
+      if (off.size === used.length) off.clear();
+      $('msxLegend').querySelectorAll('button').forEach(x => { x.classList.toggle('off', off.has(x.dataset.cat)); x.setAttribute('aria-pressed', String(!off.has(x.dataset.cat))); });
+      tl.querySelectorAll('.msx-row').forEach(r => r.classList.toggle('hide', off.has(r.dataset.cat)));
+      paintLine(); onScroll();
+    });
+
+    // Rows, alternating right/left like the sample
+    tl.insertAdjacentHTML('beforeend', MILESTONES.map((m, i) =>
+      '<div class="msx-row '+(i % 2 ? 'left' : 'right')+'" data-cat="'+esc(m.category)+'" style="--c:'+color(m)+'">'
+      + '<span class="msx-node"></span>'
+      + '<button class="msx-card" data-i="'+i+'" aria-label="'+esc(m.date+': '+m.title+'. Open details')+'">'
+      +   '<span class="msx-icon">'+svg(m.icon)+'</span>'
+      +   '<span><span class="msx-date">'+esc(m.date)+'</span><span class="msx-name" style="display:block">'+esc(m.title)+'</span>'
+      +   '<span class="msx-stat">'+esc(m.stat+' · '+m.statLabel)+'</span><span class="msx-more">Click for details &rarr;</span></span>'
+      + '</button></div>').join(''));
+
+    // Line colours follow the visible milestones, top to bottom
+    function paintLine() {
+      const rows = [...tl.querySelectorAll('.msx-row:not(.hide)')];
+      const cols = rows.map(r => r.style.getPropertyValue('--c'));
+      const stops = cols.map((c, i) => c + ' ' + Math.round(i / Math.max(cols.length - 1, 1) * 100) + '%');
+      $('msxFill').style.background = cols.length > 1 ? 'linear-gradient(' + stops.join(',') + ')' : (cols[0] || '#d4a017');
+    }
+    paintLine();
+
+    // Reveal rows as they scroll into view
+    const io = 'IntersectionObserver' in window ? new IntersectionObserver(es => es.forEach(e => {
+      if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); }
+    }), { threshold: .25 }) : null;
+    tl.querySelectorAll('.msx-row').forEach(r => io ? io.observe(r) : r.classList.add('in'));
+
+    // Line fills as you scroll; floating button hides while the section is on screen
+    const sec = $('milestones'), fab = $('msxFab');
+    function onScroll() {
+      const r = tl.getBoundingClientRect(), vh = window.innerHeight;
+      const p = Math.min(Math.max((vh * 0.6 - r.top) / r.height, 0), 1);
+      $('msxFill').style.height = (p * 100) + '%';
+      const s = sec.getBoundingClientRect();
+      fab.classList.toggle('hidden', s.top < vh * 0.8 && s.bottom > vh * 0.2);
+    }
+    window.addEventListener('scroll', onScroll, { passive: true });
+    window.addEventListener('resize', onScroll);
+    onScroll();
+    fab.onclick = () => sec.scrollIntoView({ behavior: 'smooth', block: 'start' });
+
+    // Detail popup
+    let cur = -1, lastFocus = null;
+    function visibleIdx() { return [...tl.querySelectorAll('.msx-row:not(.hide) .msx-card')].map(b => +b.dataset.i); }
+    function open(i) {
+      const m = MILESTONES[i]; cur = i;
+      $('msxDialog').style.setProperty('--c', color(m));
+      $('msxDIcon').innerHTML = svg(m.icon);
+      $('msxDCat').textContent = m.category;
+      $('msxDTitle').textContent = m.title;
+      $('msxDDate').textContent = m.date;
+      $('msxDStat').textContent = m.stat;
+      $('msxDStatLabel').textContent = m.statLabel;
+      $('msxDDesc').textContent = m.desc;
+      $('msxDLinks').innerHTML = (m.links || []).map(l =>
+        '<a href="'+esc(l.href)+'"'+(l.external ? ' target="_blank" rel="noopener"' : '')+'>'+esc(l.text)+(l.external ? ' &#8599;' : ' &rarr;')+'</a>').join('');
+      const v = visibleIdx(), k = v.indexOf(i);
+      $('msxPrev').style.visibility = k > 0 ? 'visible' : 'hidden';
+      $('msxNext').style.visibility = k < v.length - 1 ? 'visible' : 'hidden';
+      if (!$('msxModal').classList.contains('open')) { lastFocus = document.activeElement; document.body.style.overflow = 'hidden'; }
+      $('msxModal').classList.add('open');
+      $('msxClose').focus();
+    }
+    function close() {
+      $('msxModal').classList.remove('open'); document.body.style.overflow = ''; cur = -1;
+      if (lastFocus) lastFocus.focus();
+    }
+    function step(d) { const v = visibleIdx(), k = v.indexOf(cur) + d; if (k >= 0 && k < v.length) open(v[k]); }
+    tl.querySelectorAll('.msx-card').forEach(b => b.onclick = () => open(+b.dataset.i));
+    $('msxClose').onclick = close;
+    $('msxPrev').onclick = () => step(-1);
+    $('msxNext').onclick = () => step(1);
+    $('msxModal').onclick = e => { if (e.target.id === 'msxModal') close(); };
+    document.addEventListener('keydown', e => {
+      if (!$('msxModal').classList.contains('open')) return;
+      if (e.key === 'Escape') close();
+      if (e.key === 'ArrowLeft') step(-1);
+      if (e.key === 'ArrowRight') step(1);
+    });
+  })();
 </script>
 </body>
 </html>
