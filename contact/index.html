@@ -3,6 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline';">
   <title>Contact: GannonHack.Club</title>
   <link rel="icon" href="../Photo/gannon-golden-knights-logo.png" type="image/png" />
   <link rel="stylesheet" href="../css/shared.css" />
@@ -15,9 +16,12 @@
 .form-group input,.form-group textarea{background:var(--card);border:1px solid var(--border);border-radius:8px;padding:.75rem 1rem;color:var(--text);font-size:.95rem;outline:none;transition:border-color .2s;font-family:inherit;}
 .form-group input:focus,.form-group textarea:focus{border-color:var(--accent);}
 .form-group textarea{resize:vertical;min-height:120px;}
+@media (max-width:560px){
+  .form-row{grid-template-columns:1fr;}
+  .contact-inner{padding:0 1.25rem 4rem;}
+}
 </style>
 </head>
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline';">
 <body>
 <canvas id="dotCanvas"></canvas>
 <nav>
@@ -26,6 +30,8 @@
     <a href="../index.html">Home</a>
     <a href="../about/index.html">About Us</a>
     <a href="../blog/index.html">Blog</a>
+    <a href="../gallery/index.html">Gallery</a>
+    <a href="../index.html#milestones">Milestones</a>
     <a href="https://ctf.gannonhacks.club" target="_blank" rel="noopener">CTF</a>
     <a href="../contact/index.html" class="active">Contact</a>
   </div>
@@ -63,7 +69,7 @@
   </div>
   <footer>&copy; 2025 <span>GannonHack.Club</span> &middot; Gannon University &middot; Erie, PA</footer>
 </div>
-<script src="../js/shared.js"></script>
+<script src="../js/shared.js?v=2"></script>
 <script>
 (function() {
   // Escape HTML entities, never insert user input as innerHTML
