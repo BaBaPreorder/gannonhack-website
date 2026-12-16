@@ -76,3 +76,40 @@
 
   resize(); createDots(); loop();
 })();
+
+// ── NAV: GALLERY + MILESTONES TABS ──
+/* ===== Nav: add Gallery and Milestones tabs on every page =====
+   Works out the path back to the
+   homepage from the logo link, so it is correct on every page, at any depth. */
+(function () {
+  var links = document.querySelector('.nav-links');
+  var logo = document.querySelector('.nav-logo');
+  if (!links || !logo) return;
+  var root = (logo.getAttribute('href') || 'index.html').replace(/index\.html$/, '');
+  var onHome = root === '';
+
+  function make(text, href) {
+    var a = document.createElement('a');
+    a.textContent = text;
+    a.href = href;
+    return a;
+  }
+  function after(ref, el) {
+    if (ref && ref.nextSibling) links.insertBefore(el, ref.nextSibling);
+    else links.appendChild(el);
+  }
+  var blog = Array.prototype.filter.call(links.querySelectorAll('a'), function (a) {
+    return a.textContent.trim().toLowerCase() === 'blog';
+  })[0];
+
+  var gallery = links.querySelector('a[href*="gallery/index.html"]');
+  if (!gallery) {
+    gallery = make('Gallery', root + 'gallery/index.html');
+    if (/\/gallery\//.test(location.pathname)) gallery.className = 'active';
+    after(blog, gallery);
+  }
+
+  if (!links.querySelector('a[href*="#milestones"]')) {
+    after(gallery, make('Milestones', onHome ? '#milestones' : root + 'index.html#milestones'));
+  }
+})();
